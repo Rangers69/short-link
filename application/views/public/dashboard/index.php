@@ -133,6 +133,9 @@
                                         <a href="<?= html_escape(base_url($row['short_code'])); ?>" target="_blank" rel="noopener" class="text-xs font-bold text-violet-500 hover:underline"><?= html_escape(base_url($row['short_code'])); ?></a>
                                         <span class="text-xs text-slate-400 truncate max-w-[150px]"><?= html_escape($row['original_url']); ?></span>
                                     </div>
+                                    <?php if(!empty($row['product_url'])): ?>
+                                        <p class="text-xs text-slate-600 mt-1">Produk: <?= html_escape($row['product_name']); ?> (tampil <?= (int) $row['product_shown']; ?>, diklik <?= (int) $row['product_clicks']; ?>)</p>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="px-8 py-6 text-center">
                                     <span class="font-black text-slate-900"><?= number_format($row['clicks']); ?></span>
@@ -170,7 +173,7 @@
     
     <!-- Konten Modal -->
     <div class="fixed inset-0 flex items-center justify-center p-4">
-            <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full modal-animate">
+            <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto modal-animate">
                 <!-- Header -->
                 <div class="p-6 border-b flex justify-between">
                     <h3 class="text-xl font-extrabold">Buat Link Baru</h3>
@@ -182,7 +185,14 @@
                     <input type="url" name="original_url" placeholder="URL Asli *" required class="w-full p-3 border rounded-xl">
                     <input type="text" name="custom_title" placeholder="Judul Kustom (opsional)" class="w-full p-3 border rounded-xl">
                     <input type="text" name="short_code" placeholder="Kode Pendek (opsional)" class="w-full p-3 border rounded-xl">
-                    
+
+                    <p class="font-bold pt-2">Produk Anda (opsional)</p>
+                    <p class="text-xs text-slate-500">Tampil di setiap klik ke-4, komisinya untuk Anda. Paket gratis: 1 dari 4 rekomendasi di link Anda adalah produk Bitlytic.</p>
+                    <input type="text" name="product_name" maxlength="150" placeholder="Nama produk" class="w-full p-3 border rounded-xl">
+                    <input type="url" name="product_url" placeholder="Link affiliate Shopee Anda" class="w-full p-3 border rounded-xl">
+                    <input type="text" name="product_note" maxlength="200" placeholder="Keterangan, misalnya: wajan yang saya pakai" class="w-full p-3 border rounded-xl">
+                    <input type="url" name="product_image" placeholder="Link foto produk (https)" class="w-full p-3 border rounded-xl">
+
                     <div class="flex gap-3">
                         <button type="button" onclick="closeModal()" class="flex-1 p-3 border rounded-xl">Batal</button>
                         <button type="submit" class="flex-1 p-3 bg-violet-600 text-white rounded-xl">Buat Link</button>

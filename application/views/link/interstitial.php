@@ -19,6 +19,7 @@
 		.label { display: inline-block; font-size: .7rem; font-weight: 700; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 99px; }
 		.category { color: #64748b; font-size: .8rem; margin: 16px 0 4px; }
 		.name { font-size: 1.1rem; font-weight: 700; margin: 0 0 20px; word-break: break-word; }
+		.photo { width: 100%; max-height: 220px; object-fit: contain; margin-top: 16px; }
 		.product { background: #7c3aed; color: #fff; }
 		.note { font-size: .75rem; color: #94a3b8; text-align: center; margin: 12px 0 0; }
 		a:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
@@ -36,10 +37,13 @@
 
 		<section class="card">
 			<span class="label">Iklan &middot; Link affiliate</span>
-			<p class="category"><?= html_escape($affiliate->category) ?></p>
-			<p class="name"><?= html_escape($affiliate->product_name) ?></p>
-			<a class="btn product" href="<?= site_url('link/produk/'.(int) $affiliate->id) ?>" rel="sponsored nofollow">Lihat produk di Shopee</a>
-			<p class="note">Kami bisa mendapat komisi jika Anda membeli.</p>
+			<?php if (!empty($product['image'])): ?>
+				<img class="photo" src="<?= html_escape($product['image']) ?>" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
+			<?php endif; ?>
+			<p class="category"><?= html_escape($product['note']) ?></p>
+			<p class="name"><?= html_escape($product['name']) ?></p>
+			<a class="btn product" href="<?= html_escape($product['href']) ?>" rel="sponsored nofollow">Lihat produk di Shopee</a>
+			<p class="note">Rekomendasi dari <?= html_escape($product['owner']) ?>, yang bisa mendapat komisi jika Anda membeli.</p>
 		</section>
 	</main>
 </body>

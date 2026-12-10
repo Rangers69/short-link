@@ -50,6 +50,12 @@ class Dashboard extends CI_Controller {
         $code  = trim((string) $this->input->post('short_code'));
         $title = trim((string) $this->input->post('custom_title'));
 
+        // Produk milik kreator (opsional)
+        $p_name  = trim((string) $this->input->post('product_name'));
+        $p_url   = trim((string) $this->input->post('product_url'));
+        $p_note  = trim((string) $this->input->post('product_note'));
+        $p_image = trim((string) $this->input->post('product_image'));
+
         // Kata yang sudah dipakai halaman atau folder aplikasi
         $reserved = ['welcome', 'auth', 'login', 'logout', 'register', 'dashboard', 'admin', 'link',
                      'application', 'system', 'database', 'docs', 'vendor', 'tests', 'dockerfile'];
@@ -63,6 +69,18 @@ class Dashboard extends CI_Controller {
             $error = 'Kode pendek 3-50 karakter: huruf, angka, - atau _';
         } elseif ($code !== '' && (in_array(strtolower($code), $reserved) || $this->LinkModel->get_link_by_code($code))) {
             $error = 'Kode pendek sudah dipakai, pilih yang lain.';
+        }
+
+        if (!$error && ($p_name.$p_url.$p_note.$p_image) !== '') {
+            if ($p_name === '' || mb_strlen($p_name) > 150) {
+                $error = 'Isi nama produk (maksimal 150 karakter).';
+            } elseif (!$this->LinkModel->is_shopee_url($p_url)) {
+                $error = 'Link produk harus link Shopee (shopee.co.id atau shope.ee).';
+            } elseif (mb_strlen($p_note) > 200) {
+                $error = 'Keterangan produk maksimal 200 karakter.';
+            } elseif ($p_image !== '' && (!filter_var($p_image, FILTER_VALIDATE_URL) || !preg_match('#^https://#i', $p_image))) {
+                $error = 'Link foto harus diawali https://';
+            }
         }
 
         if ($error) {
@@ -82,7 +100,11 @@ class Dashboard extends CI_Controller {
             'original_url' => $url,
             'short_code'   => $code,
             'custom_title' => $title !== '' ? $title : null,
-            'status'       => 'aktif'
+            'status'       => 'aktif',
+            'product_name'  => $p_name !== '' ? $p_name : null,
+            'product_url'   => $p_url !== '' ? $p_url : null,
+            'product_note'  => $p_note !== '' ? $p_note : null,
+            'product_image' => $p_image !== '' ? $p_image : null
         ]);
 
         $this->session->set_flashdata('success', 'Link berhasil dibuat: '.base_url($code));

@@ -62,6 +62,14 @@ CREATE TABLE IF NOT EXISTS `affiliate_clicks` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+ALTER TABLE `links`
+  ADD `product_name` varchar(150) DEFAULT NULL,
+  ADD `product_url` text,
+  ADD `product_note` varchar(200) DEFAULT NULL,
+  ADD `product_image` text,
+  ADD `product_shown` int NOT NULL DEFAULT 0,
+  ADD `product_clicks` int NOT NULL DEFAULT 0;
+
 CREATE TABLE `ci_sessions` (
   `id` varchar(128) NOT NULL,
   `ip_address` varchar(45) NOT NULL,

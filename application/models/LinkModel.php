@@ -34,6 +34,16 @@ class LinkModel extends CI_Model {
         return $data;
     }
 
+    public function is_shopee_url($url) {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        return preg_match('#^https?://#i', (string) $url)
+            && preg_match('#(^|\.)(shopee\.co\.id|shope\.ee)$#', $host);
+    }
+
+    public function add_counter($id, $column) {
+        $this->db->set($column, $column.'+1', FALSE)->where('id', $id)->update('links');
+    }
+
     public function insert_link($data) {
         return $this->db->insert('links', $data);
     }

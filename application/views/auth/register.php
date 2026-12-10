@@ -44,6 +44,7 @@
                     <input type="password" name="password" required class="w-full px-5 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:ring-4 focus:ring-violet-100 focus:border-violet-500 outline-none transition-all font-semibold" placeholder="••••••••">
                 </div>
 
+                <p class="text-xs text-slate-500">Paket gratis: di setiap klik ke-4 link Anda tampil rekomendasi produk. Jika Anda mengisi produk sendiri, 3 dari 4 rekomendasi adalah milik Anda dan 1 milik Bitlytic. Tanpa produk sendiri, semuanya milik Bitlytic.</p>
                 <button type="submit" class="w-full bg-violet-600 hover:bg-violet-700 text-white py-4 rounded-2xl font-extrabold shadow-lg shadow-violet-200 transition-all hover:scale-[1.02] active:scale-95 mt-4">
                     Daftar Akun Gratis
                 </button>

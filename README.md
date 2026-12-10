@@ -226,6 +226,7 @@ Data demo hanya diimpor saat volume database masih kosong. Import `database/shor
 - 📊 **Hitung klik** per link
 - 🛍️ **Produk affiliate** — tambah, aktifkan/nonaktifkan, kategori otomatis
 - 📱 **Statistik affiliate** — device dan referrer terakhir per produk
+- 🛍️ **Produk kreator per link** — nama, foto, link Shopee, hitungan tampil dan klik; paket gratis berbagi 1 dari 4 rekomendasi
 - 💡 **Rekomendasi transparan** — setiap klik ke-4 tampil halaman berlabel affiliate; pengunjung memilih sendiri
 
 **Belum selesai:** halaman Statistik dan Profil user.

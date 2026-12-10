@@ -59,22 +59,67 @@ class Link extends CI_Controller {
 
 		// Setiap klik ke-4: tampilkan halaman perantara. Pengunjung memilih sendiri.
 		// Link yang tujuannya memang Shopee langsung diteruskan.
-		if (($link['clicks'] + 1) % 4 == 0 && !$this->_is_shopee_url($link['original_url'])) {
-			$this->load->model('AffiliateModel');
-			$affiliate = $this->AffiliateModel->get_random_active();
+		$clicks = $link['clicks'] + 1;
+		if ($clicks % 4 == 0 && !$this->LinkModel->is_shopee_url($link['original_url'])) {
+			$product = $this->_pick_product($link, $clicks / 4);
 
-			if ($affiliate && $this->_is_web_url($affiliate->affiliate_url)) {
+			if ($product) {
 				$this->load->library('user_agent');
 				$this->session->set_userdata('aff_ref', $this->agent->is_referral() ? $this->agent->referrer() : 'Direct');
 				$this->load->view('link/interstitial', [
 					'destination' => $link['original_url'],
-					'affiliate'   => $affiliate
+					'product'     => $product
 				]);
 				return;
 			}
 		}
 
 		redirect($link['original_url']);
+	}
+
+	// Giliran paket gratis: dari 4 rekomendasi, 3 produk kreator dan 1 produk pemilik web.
+	// Link tanpa produk kreator selalu menampilkan produk pemilik web.
+	private function _pick_product($link, $turn) {
+		$has_own = $link['user_id'] && !empty($link['product_url'])
+			&& $this->LinkModel->is_shopee_url($link['product_url']);
+
+		if ($has_own && $turn % 4 != 0) {
+			$this->LinkModel->add_counter($link['id'], 'product_shown');
+			return [
+				'name'  => $link['product_name'],
+				'note'  => $link['product_note'],
+				'image' => $link['product_image'],
+				'href'  => site_url('link/pilih/'.(int) $link['id']),
+				'owner' => 'pembuat link ini'
+			];
+		}
+
+		$this->load->model('AffiliateModel');
+		$affiliate = $this->AffiliateModel->get_random_active();
+
+		if (!$affiliate || !$this->_is_web_url($affiliate->affiliate_url)) {
+			return null;
+		}
+
+		return [
+			'name'  => $affiliate->product_name,
+			'note'  => $affiliate->category,
+			'image' => null,
+			'href'  => site_url('link/produk/'.(int) $affiliate->id),
+			'owner' => 'Bitlytic'
+		];
+	}
+
+	// Pengunjung menekan tombol produk milik kreator
+	public function pilih($id) {
+		$link = $this->db->get_where('links', ['id' => (int) $id, 'status' => 'aktif'])->row_array();
+
+		if (!$link || empty($link['product_url']) || !$this->LinkModel->is_shopee_url($link['product_url'])) {
+			redirect('/');
+		}
+
+		$this->LinkModel->add_counter($link['id'], 'product_clicks');
+		redirect($link['product_url']);
 	}
 
 	// Hanya dipanggil saat pengunjung menekan tombol produk affiliate
@@ -93,11 +138,6 @@ class Link extends CI_Controller {
 		$this->AffiliateModel->update_stats($affiliate->id, $device, substr($ref, 0, 255));
 
 		redirect($affiliate->affiliate_url);
-	}
-
-	private function _is_shopee_url($url) {
-		$host = strtolower((string) parse_url($url, PHP_URL_HOST));
-		return (bool) preg_match('#(^|\.)(shopee\.co\.id|shope\.ee)$#', $host);
 	}
 
 	private function _is_web_url($url) {
