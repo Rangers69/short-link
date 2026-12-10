@@ -222,12 +222,13 @@ Data demo hanya diimpor saat volume database masih kosong. Import `database/shor
 ## 🎯 Fitur Utama
 
 - 🔗 **Short link** — buat link pendek tanpa login
+- 👤 **Dashboard user** — kode pendek kustom, judul, aktif/nonaktif, salin link
 - 📊 **Hitung klik** per link
 - 🛍️ **Produk affiliate** — tambah, aktifkan/nonaktifkan, kategori otomatis
 - 📱 **Statistik affiliate** — device dan referrer terakhir per produk
 - 💡 **Rekomendasi transparan** — setiap klik ke-4 tampil halaman berlabel affiliate; pengunjung memilih sendiri
 
-**Belum selesai:** halaman Link Saya, Statistik, dan Profil user.
+**Belum selesai:** halaman Statistik dan Profil user.
 
 ## 🔒 Keamanan
 

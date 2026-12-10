@@ -38,11 +38,11 @@
             <div class="relative">
                 <button onclick="toggleDropdown()" class="flex items-center gap-3 group focus:outline-none">
                     <div class="text-right hidden md:block">
-                        <p class="text-sm font-bold text-slate-900 leading-none mb-1"><?= $this->session->userdata('nama'); ?></p>
+                        <p class="text-sm font-bold text-slate-900 leading-none mb-1"><?= html_escape($this->session->userdata('nama')); ?></p>
                         <p class="text-[10px] font-black text-violet-600 uppercase tracking-widest leading-none">Member</p>
                     </div>
                     <div class="w-10 h-10 bg-sunset rounded-xl flex items-center justify-center text-white font-bold border-2 border-white shadow-md group-hover:scale-105 transition-all">
-                        <?= substr($this->session->userdata('nama'), 0, 1); ?>
+                        <?= html_escape(substr($this->session->userdata('nama'), 0, 1)); ?>
                     </div>
                 </button>
 
@@ -63,9 +63,16 @@
                 $nama = $this->session->userdata('nama');
                 $firstname = explode(' ', $nama)[0];
             ?>
-            <h1 class="text-3xl font-extrabold text-slate-900">Halo, <?= $firstname; ?>! 👋</h1>
+            <h1 class="text-3xl font-extrabold text-slate-900">Halo, <?= html_escape($firstname); ?>! 👋</h1>
             <p class="text-slate-500 mt-1">Kelola link pendekmu dan pantau performanya di sini.</p>
         </div>
+
+        <?php if($this->session->flashdata('success')): ?>
+            <p class="mb-6 p-4 rounded-2xl bg-green-50 text-green-700 text-sm font-bold break-all"><?= html_escape($this->session->flashdata('success')); ?></p>
+        <?php endif; ?>
+        <?php if($this->session->flashdata('error')): ?>
+            <p class="mb-6 p-4 rounded-2xl bg-red-50 text-red-700 text-sm font-bold"><?= html_escape($this->session->flashdata('error')); ?></p>
+        <?php endif; ?>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
             <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-5">
@@ -121,22 +128,24 @@
                             <?php foreach($my_links as $row): ?>
                             <tr class="group hover:bg-slate-50/80 transition-all">
                                 <td class="px-8 py-6">
-                                    <p class="font-bold text-slate-900"><?= $row['custom_title'] ?: 'Untitled Link'; ?></p>
+                                    <p class="font-bold text-slate-900"><?= html_escape($row['custom_title'] ?: 'Untitled Link'); ?></p>
                                     <div class="flex items-center gap-2 mt-1">
-                                        <span class="text-xs font-bold text-violet-500"><?= base_url($row['short_code']); ?></span>
-                                        <span class="text-xs text-slate-400 truncate max-w-[150px]"><?= $row['original_url']; ?></span>
+                                        <a href="<?= html_escape(base_url($row['short_code'])); ?>" target="_blank" rel="noopener" class="text-xs font-bold text-violet-500 hover:underline"><?= html_escape(base_url($row['short_code'])); ?></a>
+                                        <span class="text-xs text-slate-400 truncate max-w-[150px]"><?= html_escape($row['original_url']); ?></span>
                                     </div>
                                 </td>
                                 <td class="px-8 py-6 text-center">
                                     <span class="font-black text-slate-900"><?= number_format($row['clicks']); ?></span>
                                 </td>
                                 <td class="px-8 py-6 text-center">
-                                    <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase <?= $row['status'] == 'aktif' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'; ?>">
-                                        <?= $row['status']; ?>
-                                    </span>
+                                    <form action="<?= site_url('dashboard/toggle_status/'.(int) $row['id']); ?>" method="POST">
+                                        <button type="submit" title="Klik untuk mengubah status" class="px-3 py-1 rounded-full text-[10px] font-black uppercase <?= $row['status'] == 'aktif' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'; ?>">
+                                            <?= html_escape($row['status']); ?>
+                                        </button>
+                                    </form>
                                 </td>
                                 <td class="px-8 py-6 text-right">
-                                    <button onclick="copyToClipboard('<?= base_url($row['short_code']); ?>')" class="p-2 hover:bg-violet-100 text-slate-400 rounded-lg transition">
+                                    <button data-url="<?= html_escape(base_url($row['short_code'])); ?>" onclick="copyToClipboard(this.dataset.url)" title="Salin link" class="p-2 hover:bg-violet-100 text-slate-400 rounded-lg transition">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
                                     </button>
                                 </td>
@@ -169,7 +178,7 @@
                 </div>
                 
                 <!-- Form -->
-                <form action="<?= base_url('link/createPublic') ?>" method="POST" class="p-6 space-y-4">
+                <form action="<?= site_url('dashboard/create_link') ?>" method="POST" class="p-6 space-y-4">
                     <input type="url" name="original_url" placeholder="URL Asli *" required class="w-full p-3 border rounded-xl">
                     <input type="text" name="custom_title" placeholder="Judul Kustom (opsional)" class="w-full p-3 border rounded-xl">
                     <input type="text" name="short_code" placeholder="Kode Pendek (opsional)" class="w-full p-3 border rounded-xl">

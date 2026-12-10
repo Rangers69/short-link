@@ -40,54 +40,68 @@ class Dashboard extends CI_Controller {
         $this->load->view('public/dashboard/index', $data);
     }
 
-    // 2. HALAMAN DAFTAR LINK (Link Saya)
-    public function links() {
-        $user_id = $this->session->userdata('user_id');
-        
-        // Mengambil input filter dari pencarian di gambar
-        $search = $this->input->get('cari');
-        $status = $this->input->get('status');
-
-        $data['title'] = "Link Saya";
-        $data['links'] = $this->Link_model->get_user_links($user_id, $search, $status);
-
-        $this->load->view('layout/header', $data);
-        $this->load->view('dashboard/links', $data);
-        $this->load->view('layout/footer');
-    }
-
-    // 3. PROSES BUAT LINK BARU
+    // 2. BUAT LINK BARU
     public function create_link() {
-        // Validasi Form
-        $this->load->library('form_validation');
-        $this->form_validation->set_rules('original_url', 'URL Asli', 'required|valid_url');
-        $this->form_validation->set_rules('short_code', 'Short Code', 'required|is_unique[links.short_code]');
-
-        if ($this->form_validation->run() == FALSE) {
-            $this->session->set_flashdata('error', validation_errors());
-            redirect('dashboard/links');
-        } else {
-            $data = [
-                'user_id'      => $this->session->userdata('user_id'),
-                'original_url' => $this->input->post('original_url'),
-                'short_code'   => $this->input->post('short_code'),
-                'custom_title' => $this->input->post('custom_title'),
-                'status'       => 'aktif'
-            ];
-
-            $this->Link_model->insert_link($data);
-            $this->session->set_flashdata('success', 'Link berhasil dibuat!');
-            redirect('dashboard/links');
+        if ($this->input->method() !== 'post') {
+            redirect('dashboard');
         }
+
+        $url   = trim((string) $this->input->post('original_url'));
+        $code  = trim((string) $this->input->post('short_code'));
+        $title = trim((string) $this->input->post('custom_title'));
+
+        // Kata yang sudah dipakai halaman atau folder aplikasi
+        $reserved = ['welcome', 'auth', 'login', 'logout', 'register', 'dashboard', 'admin', 'link',
+                     'application', 'system', 'database', 'docs', 'vendor', 'tests', 'dockerfile'];
+        $error = null;
+
+        if (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $url)) {
+            $error = 'URL harus diawali http:// atau https://';
+        } elseif (mb_strlen($title) > 100) {
+            $error = 'Judul maksimal 100 karakter.';
+        } elseif ($code !== '' && !preg_match('/^[A-Za-z0-9_-]{3,50}$/D', $code)) {
+            $error = 'Kode pendek 3-50 karakter: huruf, angka, - atau _';
+        } elseif ($code !== '' && (in_array(strtolower($code), $reserved) || $this->LinkModel->get_link_by_code($code))) {
+            $error = 'Kode pendek sudah dipakai, pilih yang lain.';
+        }
+
+        if ($error) {
+            $this->session->set_flashdata('error', $error);
+            redirect('dashboard');
+        }
+
+        if ($code === '') {
+            $this->load->helper('string');
+            do {
+                $code = random_string('alnum', 6);
+            } while ($this->LinkModel->get_link_by_code($code));
+        }
+
+        $this->LinkModel->insert_link([
+            'user_id'      => $this->session->userdata('user_id'),
+            'original_url' => $url,
+            'short_code'   => $code,
+            'custom_title' => $title !== '' ? $title : null,
+            'status'       => 'aktif'
+        ]);
+
+        $this->session->set_flashdata('success', 'Link berhasil dibuat: '.base_url($code));
+        redirect('dashboard');
     }
 
-    // 4. TOGGLE STATUS (Aktif/Nonaktif)
+    // 3. AKTIF / NONAKTIF (hanya link milik sendiri)
     public function toggle_status($id) {
-        $current_status = $this->input->post('status');
-        $new_status = ($current_status == 'aktif') ? 'nonaktif' : 'aktif';
-        
-        $this->Link_model->update_status($id, $new_status);
-        echo json_encode(['status' => 'success', 'new_status' => $new_status]);
+        if ($this->input->method() === 'post') {
+            $link = $this->db->get_where('links', [
+                'id'      => (int) $id,
+                'user_id' => $this->session->userdata('user_id')
+            ])->row();
+
+            if ($link) {
+                $this->LinkModel->update_status($link->id, $link->status === 'aktif' ? 'nonaktif' : 'aktif');
+            }
+        }
+        redirect('dashboard');
     }
 
     // 5. HALAMAN STATISTIK
