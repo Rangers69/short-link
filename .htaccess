@@ -1,0 +1,13 @@
+RewriteEngine On
+
+# Blokir dotfile (.git, .env, dll), kecuali .well-known (dipakai SSL)
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+# Blokir folder internal
+RewriteRule ^(application|system|database|docs|vendor|tests)/ - [F,L,NC]
+# Blokir file project, dump, log, dan backup
+RewriteRule ^(composer\.(json|lock)|docker-compose.*\.yml|Dockerfile|README\.md|readme\.rst|license\.txt)$ - [F,L,NC]
+RewriteRule \.(sql|log|bak)$ - [F,L,NC]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php/$1 [L]

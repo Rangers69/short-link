@@ -1,0 +1,16 @@
+.git
+.gitignore
+.vscode
+.idea
+node_modules
+.env
+.env.*
+**/*.log
+**/*.sql
+**/*.bak
+.DS_Store
+database
+docs
+docker-compose*.yml
+Dockerfile
+.dockerignore

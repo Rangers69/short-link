@@ -1,0 +1,26 @@
+# Khusus development lokal
+services:
+  app:
+    volumes:
+      - .:/var/www/html
+    environment:
+      CI_ENV: development
+
+  db:
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      # Data demo, hanya diimpor saat database masih kosong
+      - ./database/shortlink.sql:/docker-entrypoint-initdb.d/shortlink.sql:ro
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: shortlink-pma
+    ports:
+      - "127.0.0.1:8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: ${DB_ROOT_PASSWORD}
+    depends_on:
+      - db
