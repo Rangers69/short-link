@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Auth extends CI_Controller {
     
     public function login() {
-        if($this->session->userdata('logged_in')) redirect('admin');
+        if($this->session->userdata('logged_in')) redirect($this->session->userdata('role') === 'admin' ? 'admin' : 'dashboard');
         $this->load->view('auth/login');
     }
 
