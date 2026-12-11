@@ -30,7 +30,7 @@
 		<div class="brand">Bitlytic</div>
 
 		<section class="card">
-			<h1>Link tujuan Anda sudah siap</h1>
+			<h1>Link tujuanmu sudah siap</h1>
 			<p class="url"><?= html_escape($destination) ?></p>
 			<a class="btn go" href="<?= html_escape($destination) ?>" rel="noreferrer">Lanjut ke tujuan &rarr;</a>
 		</section>
