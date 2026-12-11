@@ -36,14 +36,13 @@
 		</section>
 
 		<section class="card">
-			<span class="label">Iklan &middot; Link affiliate</span>
+			<span class="label">Iklan </span>
 			<?php if (!empty($product['image'])): ?>
 				<img class="photo" src="<?= html_escape($product['image']) ?>" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
 			<?php endif; ?>
 			<p class="category"><?= html_escape($product['note']) ?></p>
 			<p class="name"><?= html_escape($product['name']) ?></p>
-			<a class="btn product" href="<?= html_escape($product['href']) ?>" rel="sponsored nofollow">Lihat produk di Shopee</a>
-			<p class="note">Rekomendasi dari <?= html_escape($product['owner']) ?>, yang bisa mendapat komisi jika Anda membeli.</p>
+			<a class="btn product" href="<?= html_escape($product['href']) ?>" rel="sponsored nofollow">Lihat produk</a>
 		</section>
 	</main>
 </body>
